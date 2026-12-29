@@ -1,0 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap');
+:root{font-family:Inter,system-ui,sans-serif;color:#fff;background:#101820;font-synthesis:none}
+*{box-sizing:border-box}html,body,#app{margin:0;width:100%;height:100%;overflow:hidden}canvas{display:block}
+#app{position:relative;background:#9cc4d0}#hud{position:absolute;z-index:2;top:0;left:0;right:0;padding:20px 26px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;background:linear-gradient(#07131ddd,transparent)}
+.brand{font:800 24px 'Barlow Condensed';letter-spacing:1px}.brand b{color:#ffd447}.brand small{display:block;font:700 9px Inter;letter-spacing:3px;color:#c4d2d5;margin-top:2px}
+.stats{display:flex;gap:24px}.stats div{min-width:58px;text-align:right}.stats small{display:block;color:#c3d2d4;font-size:9px;font-weight:800;letter-spacing:1.5px}.stats strong{font:800 27px 'Barlow Condensed';font-variant-numeric:tabular-nums}.stats i{font:600 10px Inter;color:#d1dadd}
+.overlay{position:absolute;z-index:5;inset:0;display:grid;place-items:center;background:#08151c88;backdrop-filter:blur(5px);padding:20px}.hidden{display:none!important}
+.panel{width:min(510px,100%);padding:38px 42px;background:#101d25f2;border:1px solid #ffffff28;box-shadow:0 24px 80px #0008;border-radius:8px}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:2.4px;color:#ffd447;margin-bottom:15px}
+h1,h2{font:900 clamp(44px,8vw,68px)/.88 'Barlow Condensed';letter-spacing:-1px;margin:0 0 20px}h1 em{font-style:normal;color:#ffd447}h2{font-size:54px}
+.panel p{color:#c4d0d3;font-size:13px;line-height:1.65;margin:0 0 24px}
+button{border:0;border-radius:4px;background:#ffd447;color:#16232a;font:900 14px 'Barlow Condensed';letter-spacing:1px;padding:15px 20px;width:100%;cursor:pointer;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}button.secondary{margin-top:9px;background:#ffffff12;color:white;border:1px solid #ffffff35}
+.best{margin-top:24px;padding-top:16px;border-top:1px solid #ffffff20;color:#aebdc1;font-size:10px;letter-spacing:1px}.best b{float:right;color:#fff;font-size:15px}
+.controls-note{margin-top:20px;color:#7f969d;font-size:9px;line-height:2;letter-spacing:.7px}
+.result{display:flex;align-items:baseline;gap:8px;margin:20px 0 25px}.result strong{font:900 64px 'Barlow Condensed';color:#ffd447}.result small{font-size:10px;letter-spacing:2px;color:#aebdc1}
+#toast{position:absolute;z-index:4;top:22%;left:50%;transform:translateX(-50%);font:900 22px 'Barlow Condensed';color:#ffd447;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .2s;pointer-events:none}
+.footer-hint{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#ffffffb0;font-size:9px;font-weight:800;letter-spacing:1.5px;text-shadow:0 2px 5px #000;pointer-events:none}
+#mobile-controls{display:none;position:absolute;z-index:3;bottom:34px;left:14px;right:14px;grid-template-columns:repeat(5,1fr);gap:7px}
+#mobile-controls button{padding:13px 3px;background:#10212dcc;color:white;border:1px solid #ffffff55;font-size:11px;touch-action:none}
+@media(max-width:650px){#hud{padding:12px}.brand{font-size:18px}.stats{gap:10px}.stats div{min-width:42px}.stats strong{font-size:22px}.stats small{font-size:7px}.panel{padding:28px 24px}.footer-hint{display:none}#mobile-controls{display:grid}.controls-note{font-size:8px}}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#101820" />
+  <title>Čekam Tramvaj</title>
+</head>
+<body>
+  <div id="app">
+    <div id="hud">
+      <div class="brand">GRADSKI <b>TRAMVAJ</b><small>ARCADE VOŽNJA</small></div>
+      <div class="stats">
+        <div><small>BODOVI</small><strong id="score">0</strong></div>
+        <div><small>VOZILA</small><strong id="hits">0</strong></div>
+        <div><small>VRIJEME</small><strong id="time">1:00</strong></div>
+        <div><small>BRZINA</small><strong><span id="speed">0</span><i> km/h</i></strong></div>
+      </div>
+    </div>
+
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <div class="eyebrow">SARAJEVO • TRAMVAJSKA LINIJA 3</div>
+        <h1>SAMO JOŠ<br/><em>JEDNA STANICA.</em></h1>
+        <p>Za 60 sekundi očisti šine od saobraćajnog haosa. Pazi na raskrsnice, stisni gas i ne zaboravi zvono!</p>
+        <button id="start">KRENI U VOŽNJU</button>
+        <button id="free" class="secondary">SLOBODNA VOŽNJA</button>
+        <div class="best">NAJBOLJI REZULTAT <b id="best">0</b></div>
+        <div class="controls-note">W / ↑ GAS &nbsp; S / ↓ KOČNICA &nbsp; SPACE ZVONO<br/>A / ← LIJEVO &nbsp; D / → DESNO &nbsp; C KAMERA</div>
+      </div>
+    </div>
+
+    <div id="end" class="overlay hidden">
+      <div class="panel">
+        <div class="eyebrow">KRAJ VOŽNJE</div>
+        <h2>SMJENA ZAVRŠENA.</h2>
+        <p>Saobraćajna situacija je… komplikovana.</p>
+        <div class="result"><strong id="finalScore">0</strong><small>BODOVA</small></div>
+        <button id="again">VOZI PONOVO</button>
+        <button id="back" class="secondary">GLAVNI MENI</button>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+    <div id="mobile-controls">
+      <button data-key="left">◀</button>
+      <button data-key="bell">🔔</button>
+      <button data-key="right">▶</button>
+      <button data-key="brake">KOČI</button>
+      <button data-key="gas">GAS</button>
+    </div>
+    <div class="footer-hint">DRŽI W ZA GAS • SPACE ZA ZVONO • C ZA PROMJENU KAMERE</div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
