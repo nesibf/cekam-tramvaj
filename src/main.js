@@ -33,8 +33,12 @@ box(200,.2,200,mats.grass,0,-.22,-55);
 box(13,.18,220,mats.asphalt,0,-.08,-55);
 box(3,.16,220,mats.pavement,-8,-.04,-55);
 box(3,.16,220,mats.pavement,8,-.04,-55);
-for(let x of [-.82,.82]){box(.12,.12,220,mats.rail,x,.10,-55);for(let z=-160;z<50;z+=2.2)box(2.2,.13,.25,mats.sleeper,0,.02,z)}
-for(let x of [-6.3,6.3]){for(let z=-150;z<30;z+=13){box(.13,.03,5,mats.white,x,.025,z)}}
+const sleepers=[];
+const railSegments=[];
+for(let x of [-.82,.82])for(let z=-160;z<60;z+=10)railSegments.push(box(.12,.12,10,mats.rail,x,.10,z));
+for(let z=-160;z<50;z+=2.2)sleepers.push(box(2.2,.13,.25,mats.sleeper,0,.02,z));
+const roadMarks=[];
+for(let x of [-6.3,6.3])for(let z=-150;z<30;z+=13)roadMarks.push(box(.13,.03,5,mats.white,x,.025,z));
 function building(x,z,w,h,d,color){
  const g=new THREE.Group();scene.add(g);box(w,h,d,mat(color),x,h/2-.1,z,g);
  const cols=Math.max(2,Math.floor(w/1.5)), rows=Math.max(2,Math.floor(h/2.1));
@@ -136,6 +140,12 @@ function animate(){
   tram.position.x=THREE.MathUtils.damp(tram.position.x,tram.userData.targetX||0,4,dt);
   tram.rotation.z=THREE.MathUtils.damp(tram.rotation.z,keys.left?.07:keys.right?-.07:0,4,dt);
   distance+=speed*dt*2.8;
+  // Advance the track details toward the tram and recycle them behind the camera.
+  // Without this, the rails and sleepers stay fixed while only traffic moves.
+  const trackStep=speed*dt*2.8;
+  for(const rail of railSegments){rail.position.z+=trackStep;if(rail.position.z>60)rail.position.z-=220}
+  for(const sleeper of sleepers){sleeper.position.z+=trackStep;if(sleeper.position.z>50)sleeper.position.z-=211.2}
+  for(const mark of roadMarks){mark.position.z+=trackStep;if(mark.position.z>30)mark.position.z-=182}
   // Move world toward player to create forward travel
   for(const c of cars){
    c.mesh.position.z+=speed*dt*2.8+c.vel*dt;
