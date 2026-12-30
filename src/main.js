@@ -39,20 +39,22 @@ for(let x of [-.82,.82])for(let z=-160;z<60;z+=10)railSegments.push(box(.12,.12,
 for(let z=-160;z<50;z+=2.2)sleepers.push(box(2.2,.13,.25,mats.sleeper,0,.02,z));
 const roadMarks=[];
 for(let x of [-6.3,6.3])for(let z=-150;z<30;z+=13)roadMarks.push(box(.13,.03,5,mats.white,x,.025,z));
+const sceneryMovers=[];
 function building(x,z,w,h,d,color){
- const g=new THREE.Group();scene.add(g);box(w,h,d,mat(color),x,h/2-.1,z,g);
+ const g=new THREE.Group();scene.add(g);g.position.z=z;sceneryMovers.push({mesh:g,threshold:30,loop:187});box(w,h,d,mat(color),x,h/2-.1,0,g);
  const cols=Math.max(2,Math.floor(w/1.5)), rows=Math.max(2,Math.floor(h/2.1));
  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
-   const wx=x-w/2+(i+.5)*w/cols, wy=.8+j*1.65;
-   box(.48,.78,.045,mat([0x8db4c1,0xd3b98a,0x536e79][(i+j)%3]),wx,wy,z-d/2-.03,g);
+   const wx=-w/2+(i+.5)*w/cols, wy=.8+j*1.65;
+   box(.48,.78,.045,mat([0x8db4c1,0xd3b98a,0x536e79][(i+j)%3]),wx,wy,-d/2-.03,g);
  }
- box(w+.25,.25,d+.25,mat(0x343b3e),x,h-.02,z,g);
+ box(w+.25,.25,d+.25,mat(0x343b3e),0,h-.02,0,g);
 }
 for(let z=-155;z<18;z+=17){building(-14,z,9,8+(Math.sin(z)*2+2),10,0xc3b49a);building(14,z+7,9,10+(Math.cos(z)*2+2),10,0x9aabb0)}
 // Street trees and lamps
 for(let z=-145;z<12;z+=15){for(let x of [-9.6,9.6]){
- const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,2.2,7),mat(0x65503b));trunk.position.set(x,1,z);scene.add(trunk);
- const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.2,1),mat(0x47704d));crown.position.set(x,2.5,z);crown.castShadow=true;scene.add(crown);
+ const tree=new THREE.Group();tree.position.set(x,0,z);scene.add(tree);sceneryMovers.push({mesh:tree,threshold:20,loop:165});
+ const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,2.2,7),mat(0x65503b));trunk.position.set(0,1,0);tree.add(trunk);
+ const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.2,1),mat(0x47704d));crown.position.set(0,2.5,0);crown.castShadow=true;tree.add(crown);
 }}
 function makeTram(){
  const g=new THREE.Group();
@@ -94,7 +96,7 @@ function spawnCar(z){
  const lane=[-4.5,-3.3,3.3,4.5][Math.floor(Math.random()*4)];
  makeCar(lane,z);
 }
-for(let z=-24;z>-130;z-=15)spawnCar(z);
+for(let z=-18;z>-160;z-=9)spawnCar(z);
 
 let running=false, free=false, time=60, score=0, hits=0, speed=0, bellCooldown=0, cameraMode=0, distance=0, spawnTimer=0;
 let keys={gas:false,brake:false,left:false,right:false};
@@ -105,7 +107,7 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.style.opacity=1;clea
 function reset(isFree=false){
  free=isFree;running=true;time=60;score=0;hits=0;speed=0;distance=0;spawnTimer=0;
  cars.forEach(c=>scene.remove(c.mesh));cars.length=0;
- for(let z=-24;z>-125;z-=14)spawnCar(z);
+ for(let z=-18;z>-160;z-=9)spawnCar(z);
  $('#menu').classList.add('hidden');$('#end').classList.add('hidden');updateHud();
 }
 function finish(){running=false;$('#finalScore').textContent=score;$('#end').classList.remove('hidden');const old=Number(localStorage.getItem('tram-best')||0);if(score>old){localStorage.setItem('tram-best',score);bestEl.textContent=score}}
@@ -143,6 +145,7 @@ function animate(){
   // Advance the track details toward the tram and recycle them behind the camera.
   // Without this, the rails and sleepers stay fixed while only traffic moves.
   const trackStep=speed*dt*2.8;
+  for(const item of sceneryMovers){item.mesh.position.z+=trackStep;if(item.mesh.position.z>item.threshold)item.mesh.position.z-=item.loop}
   for(const rail of railSegments){rail.position.z+=trackStep;if(rail.position.z>60)rail.position.z-=220}
   for(const sleeper of sleepers){sleeper.position.z+=trackStep;if(sleeper.position.z>50)sleeper.position.z-=211.2}
   for(const mark of roadMarks){mark.position.z+=trackStep;if(mark.position.z>30)mark.position.z-=182}
@@ -155,7 +158,7 @@ function animate(){
    }
    if(c.mesh.position.z>18){scene.remove(c.mesh);c.mesh.position.z=-145-Math.random()*35;c.mesh.position.x=[-4.5,-3.3,3.3,4.5][Math.floor(Math.random()*4)];c.active=true;c.bonus=false;c.vel=0}
   }
-  spawnTimer+=dt;if(spawnTimer>3.5&&cars.length<14){spawnCar(-155-Math.random()*30);spawnTimer=0}
+  spawnTimer+=dt;if(spawnTimer>2.1&&cars.length<24){spawnCar(-165-Math.random()*35);spawnTimer=0}
   if(!free){time-=dt;if(time<=0){time=0;updateHud();finish()}}
   bellCooldown=Math.max(0,bellCooldown-dt);updateHud();
  }
