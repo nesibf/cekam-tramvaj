@@ -41,7 +41,7 @@ const roadMarks=[];
 for(let x of [-6.3,6.3])for(let z=-150;z<30;z+=13)roadMarks.push(box(.13,.03,5,mats.white,x,.025,z));
 const sceneryMovers=[];
 function building(x,z,w,h,d,color){
- const g=new THREE.Group();scene.add(g);g.position.z=z;sceneryMovers.push({mesh:g,threshold:30,loop:187});box(w,h,d,mat(color),x,h/2-.1,0,g);
+ const g=new THREE.Group();scene.add(g);g.position.z=z;sceneryMovers.push({mesh:g,startZ:z,threshold:30,loop:187});box(w,h,d,mat(color),x,h/2-.1,0,g);
  const cols=Math.max(2,Math.floor(w/1.5)), rows=Math.max(2,Math.floor(h/2.1));
  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
    const wx=-w/2+(i+.5)*w/cols, wy=.8+j*1.65;
@@ -52,7 +52,7 @@ function building(x,z,w,h,d,color){
 for(let z=-155;z<18;z+=17){building(-14,z,9,8+(Math.sin(z)*2+2),10,0xc3b49a);building(14,z+7,9,10+(Math.cos(z)*2+2),10,0x9aabb0)}
 // Street trees and lamps
 for(let z=-145;z<12;z+=15){for(let x of [-9.6,9.6]){
- const tree=new THREE.Group();tree.position.set(x,0,z);scene.add(tree);sceneryMovers.push({mesh:tree,threshold:20,loop:165});
+ const tree=new THREE.Group();tree.position.set(x,0,z);scene.add(tree);sceneryMovers.push({mesh:tree,startZ:z,threshold:20,loop:165});
  const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,2.2,7),mat(0x65503b));trunk.position.set(0,1,0);tree.add(trunk);
  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.2,1),mat(0x47704d));crown.position.set(0,2.5,0);crown.castShadow=true;tree.add(crown);
 }}
@@ -96,7 +96,7 @@ function spawnCar(z){
  const lane=[-4.5,-3.3,3.3,4.5][Math.floor(Math.random()*4)];
  makeCar(lane,z);
 }
-for(let z=-18;z>-160;z-=9)spawnCar(z);
+for(let z=-22;z>-142;z-=12)spawnCar(z);
 
 let running=false, free=false, time=60, score=0, hits=0, speed=0, bellCooldown=0, cameraMode=0, distance=0, spawnTimer=0;
 let keys={gas:false,brake:false,left:false,right:false};
@@ -106,8 +106,12 @@ function updateHud(){$('#score').textContent=score;$('#hits').textContent=hits;$
 function toast(msg){const t=$('#toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.opacity=0,900)}
 function reset(isFree=false){
  free=isFree;running=true;time=60;score=0;hits=0;speed=0;distance=0;spawnTimer=0;
+ sceneryMovers.forEach(item=>item.mesh.position.z=item.startZ);
+ railSegments.forEach((rail,i)=>rail.position.z=-160+(i%22)*10);
+ sleepers.forEach((sleeper,i)=>sleeper.position.z=-160+i*2.2);
+ roadMarks.forEach((mark,i)=>mark.position.z=-150+(i%14)*13);
  cars.forEach(c=>scene.remove(c.mesh));cars.length=0;
- for(let z=-18;z>-160;z-=9)spawnCar(z);
+ for(let z=-22;z>-142;z-=12)spawnCar(z);
  $('#menu').classList.add('hidden');$('#end').classList.add('hidden');updateHud();
 }
 function finish(){running=false;$('#finalScore').textContent=score;$('#end').classList.remove('hidden');const old=Number(localStorage.getItem('tram-best')||0);if(score>old){localStorage.setItem('tram-best',score);bestEl.textContent=score}}
@@ -156,9 +160,9 @@ function animate(){
    if(c.active&&Math.abs(c.mesh.position.z-tram.position.z)<3.4&&Math.abs(c.mesh.position.x-tram.position.x)<2.05){
     c.active=false;c.vel=-speed*1.4;hits++;score+=c.bonus?200:100;toast(c.bonus?'BONUS ZVONO +200':'VOZILO +100');c.mesh.position.z+=1.5;
    }
-   if(c.mesh.position.z>18){scene.remove(c.mesh);c.mesh.position.z=-145-Math.random()*35;c.mesh.position.x=[-4.5,-3.3,3.3,4.5][Math.floor(Math.random()*4)];c.active=true;c.bonus=false;c.vel=0}
+   if(c.mesh.position.z>18){scene.remove(c.mesh);c.mesh.position.z=-140-Math.random()*20;c.mesh.position.x=[-4.5,-3.3,3.3,4.5][Math.floor(Math.random()*4)];c.active=true;c.bonus=false;c.vel=0}
   }
-  spawnTimer+=dt;if(spawnTimer>2.1&&cars.length<24){spawnCar(-165-Math.random()*35);spawnTimer=0}
+  spawnTimer+=dt;if(spawnTimer>3.4&&cars.length<16){spawnCar(-140-Math.random()*20);spawnTimer=0}
   if(!free){time-=dt;if(time<=0){time=0;updateHud();finish()}}
   bellCooldown=Math.max(0,bellCooldown-dt);updateHud();
  }
