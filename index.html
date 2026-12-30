@@ -1,56 +1,116 @@
 <!doctype html>
 <html lang="bs">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#101820" />
-  <title>Čekam Tramvaj</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Šine su moje</title>
+<meta name="claude:search" content="Šine su moje is a top-down arcade game in Bosnian where you drive a tram through Sarajevo and ring the bell to clear cars off the tracks. Keyboard or touch controls, colorful flat canvas graphics.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:inherit}
+html,body{margin:0;height:100%}
+body{background:#17232b;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+#w{flex:1;min-height:0;width:100%;display:flex;justify-content:center}
+canvas{max-width:100%;max-height:100%;aspect-ratio:4/7;touch-action:none}
+#b{display:flex;gap:8px;padding:8px;width:100%;max-width:420px}
+button{flex:1;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:800;background:#ffd447;color:#17232b;touch-action:none;cursor:pointer}
+</style>
 </head>
 <body>
-  <div id="app">
-    <div id="hud">
-      <div class="brand">GRADSKI <b>TRAMVAJ</b><small>ARCADE VOŽNJA</small></div>
-      <div class="stats">
-        <div><small>BODOVI</small><strong id="score">0</strong></div>
-        <div><small>VOZILA</small><strong id="hits">0</strong></div>
-        <div><small>VRIJEME</small><strong id="time">1:00</strong></div>
-        <div><small>BRZINA</small><strong><span id="speed">0</span><i> km/h</i></strong></div>
-      </div>
-    </div>
-
-    <div id="menu" class="overlay">
-      <div class="panel">
-        <div class="eyebrow">SARAJEVO • TRAMVAJSKA LINIJA 3</div>
-        <h1>SAMO JOŠ<br/><em>JEDNA STANICA.</em></h1>
-        <p>Za 60 sekundi očisti šine od saobraćajnog haosa. Pazi na raskrsnice, stisni gas i ne zaboravi zvono!</p>
-        <button id="start">KRENI U VOŽNJU</button>
-        <button id="free" class="secondary">SLOBODNA VOŽNJA</button>
-        <div class="best">NAJBOLJI REZULTAT <b id="best">0</b></div>
-        <div class="controls-note">W / ↑ GAS &nbsp; S / ↓ KOČNICA &nbsp; SPACE ZVONO<br/>A / ← LIJEVO &nbsp; D / → DESNO &nbsp; C KAMERA</div>
-      </div>
-    </div>
-
-    <div id="end" class="overlay hidden">
-      <div class="panel">
-        <div class="eyebrow">KRAJ VOŽNJE</div>
-        <h2>SMJENA ZAVRŠENA.</h2>
-        <p>Saobraćajna situacija je… komplikovana.</p>
-        <div class="result"><strong id="finalScore">0</strong><small>BODOVA</small></div>
-        <button id="again">VOZI PONOVO</button>
-        <button id="back" class="secondary">GLAVNI MENI</button>
-      </div>
-    </div>
-
-    <div id="toast"></div>
-    <div id="mobile-controls">
-      <button data-key="left">◀</button>
-      <button data-key="bell">🔔</button>
-      <button data-key="right">▶</button>
-      <button data-key="brake">KOČI</button>
-      <button data-key="gas">GAS</button>
-    </div>
-    <div class="footer-hint">DRŽI W ZA GAS • SPACE ZA ZVONO • C ZA PROMJENU KAMERE</div>
-  </div>
-  <script type="module" src="/src/main.js"></script>
+<div id="w"><canvas id="c" width="400" height="700" aria-label="Igra tramvaja"></canvas></div>
+<div id="b"><button id="k">Koči</button><button id="z">Zvono</button><button id="g">Gas</button></div>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const ST=['Baščaršija','Vijećnica','Katedrala','Skenderija','Marijin Dvor','Otoka','Nedžarići','Ilidža'];
+let best=0;try{best=+localStorage.getItem('sine-best')||0}catch(e){}
+let mode='start',t,v,dist,score,lives,cars,next,cool,ring,hurt,st,msg,msgT,gas=0,brake=0;
+function reset(){t=60;v=120;dist=0;score=0;lives=3;cars=[];next=350;cool=ring=hurt=msgT=0;st=1;msg='';mode='play'}
+function say(s){msg=s;msgT=1.4}
+function bell(){
+ if(mode!=='play'){reset();return}
+ if(cool>0)return;cool=.35;ring=.3;
+ for(const c of cars)if(!c.out&&c.y>250&&c.y<560){
+  if(--c.hp<=0){c.out=Math.random()<.5?-1:1;score+=c.taxi?200:100}else say('Taksista se ne da! Zvoni još!')
+ }
+}
+function end(why){mode=why;if(score>best){best=score;try{localStorage.setItem('sine-best',best)}catch(e){}}}
+function step(d){
+ if(mode!=='play')return;
+ t-=d;cool-=d;ring-=d;hurt-=d;msgT-=d;
+ v+=((gas?320:brake?40:170)-v)*d*(brake?5:2);
+ dist+=v*d;next-=v*d;
+ if(next<=0){const taxi=Math.random()<.25;cars.push({y:-90,x:200,out:0,taxi,hp:taxi?2:1,col:taxi?'#f2f2ee':['#2f7fb5','#c94135','#4a8a5c','#6b5b95','#333b42'][Math.random()*5|0]});next=230+Math.random()*190}
+ for(const c of cars){
+  c.y+=(v-30)*d;
+  if(c.out)c.x+=c.out*260*d;
+  if(c.out&&Math.abs(c.x-200)>100)c.x=200+c.out*100;
+  if(!c.out&&c.y+38>500&&c.y-38<660){c.out=1;v=40;hurt=.6;lives--;say('Tras! Koči ili zvoni ranije.')}
+ }
+ cars=cars.filter(c=>c.y<800);
+ if(dist>st*1100){score+=250;say('Stanica: '+ST[st]+' +250');st++;t+=5;if(st>=ST.length){score+=1000;return end('win')}}
+ if(lives<=0||t<=0)end('lose');
+}
+function R(a,b,w,h,f,r=0){x.fillStyle=f;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
+function T(s,a,b,n,f='#fff'){x.fillStyle=f;x.font='900 '+n+'px system-ui,sans-serif';x.textAlign='center';x.fillText(s,a,b)}
+function scenery(){
+ R(0,0,400,700,'#9d918a');R(105,0,190,700,'#4b5256');
+ const off=dist%220;
+ for(let i=-1;i<4;i++){
+  const y=i*220+off,k=((i-Math.floor(dist/220))%4+4)%4;
+  for(const a of[8,304]){
+   if(k===0){ // Vijecnica: pruge i lukovi
+    R(a,y+20,88,150,'#e0a04a');for(let j=0;j<6;j++)R(a,y+30+j*24,88,10,'#b9503d');
+    for(let j=0;j<3;j++)R(a+10+j*27,y+70,16,36,'#4a2b35',8)}
+   else if(k===1){ // dzamija i minaret
+    R(a+8,y+80,64,80,'#e8dcc3');x.fillStyle='#5f8f86';x.beginPath();x.arc(a+40,y+82,30,Math.PI,0);x.fill();
+    R(a+76,y+25,10,135,'#efe5cf');R(a+72,y+60,18,6,'#cdbd9f');R(a+76,y+10,10,18,'#5f8f86',5)}
+   else if(k===2){ // Sebilj
+    R(a+20,y+80,50,62,'#7c4a2f');R(a+29,y+92,11,42,'#3f271d',6);R(a+50,y+92,11,42,'#3f271d',6);
+    R(a+10,y+68,70,16,'#4f8279',5);R(a+25,y+38,40,36,'#5f998e',20);R(a+10,y+142,70,10,'#d8cfc0')}
+   else{ // Avaz i drvo
+    R(a+15,y+10,40,170,'#6f93a8');for(let j=0;j<10;j++)R(a+15,y+22+j*16,40,4,'#cfe6ea');R(a+33,y-18,4,30,'#222');
+    R(a+56,y+120,30,30,'#47704d',15)}
+  }
+ }
+ for(let y=(dist%26)-26;y<700;y+=26)R(160,y,80,8,'#6b5a4a');
+ R(172,0,6,700,'#c3cccc');R(222,0,6,700,'#c3cccc');
+}
+function car(c){
+ R(c.x-27,c.y-38,54,76,c.col,13);R(c.x-21,c.y-20,42,20,'#bfe0e6',5);R(c.x-21,c.y+14,42,12,'#bfe0e6',4);
+ R(c.x-22,c.y+32,12,5,'#ff5a48');R(c.x+10,c.y+32,12,5,'#ff5a48');
+ if(c.taxi){R(c.x-18,c.y+1,36,13,'#ffd447',3);T('TAXI',c.x,c.y+11,10,'#111')}
+}
+function tram(){
+ if(hurt>0&&(hurt*12|0)%2)return;
+ R(168,500,64,190,'#ffd447',18);R(168,650,64,40,'#c94135',14);R(176,512,48,28,'#284b5e',8);
+ for(let j=0;j<4;j++){R(172,550+j*26,8,19,'#bfe0e6',2);R(220,550+j*26,8,19,'#bfe0e6',2)}
+ R(184,553,32,95,'#e8e8df',6);T('3',200,608,26,'#c94135');T('GRAS',200,668,13);
+ if(ring>0){x.strokeStyle='#ffd447';x.lineWidth=4;for(const r of[50,90]){x.beginPath();x.arc(200,500,r+(.3-ring)*150,Math.PI*1.2,Math.PI*1.8);x.stroke()}}
+}
+function draw(){
+ scenery();if(mode!=='start'){cars.forEach(car);tram()}
+ if(mode==='play'){
+  R(8,8,384,48,'#17232bdd',10);T('Bodovi '+score,72,39,17);T('⏱ '+Math.ceil(t),200,40,21,'#ffd447');T('❤'.repeat(Math.max(0,lives)),330,39,19,'#ff6b5e');
+  T('Sljedeća: '+ST[st],200,76,14);if(msgT>0){R(30,120,340,36,'#17232bdd',8);T(msg,200,144,16,'#ffd447')}
+  return}
+ R(25,150,350,390,'#17232bf2',16);
+ T(mode==='start'?'Šine su moje':mode==='win'?'Stigli ste na Ilidžu!':'Kraj smjene',200,210,mode==='start'?40:28,'#ffd447');
+ const l=mode==='start'?['Auta su na šinama.','Zvoni da se sklone.','Taksisti traže dva zvona.','','Space: zvono','↑ gas, ↓ kočnica']:['Bodovi: '+score,'Rekord: '+best,'','Još jedna vožnja?'];
+ l.forEach((s,i)=>T(s,200,265+i*32,18));
+ T('Dodirni ili pritisni Space',200,505,17,'#ffd447');
+}
+let last=0;function loop(n){const d=Math.min((n-last)/1000,.04);last=n;step(d);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+cv.onpointerdown=bell;
+document.getElementById('z').onpointerdown=bell;
+for(const[id,f]of[['g',on=>gas=on],['k',on=>brake=on]]){const b=document.getElementById(id);b.onpointerdown=()=>f(1);b.onpointerup=b.onpointerleave=b.onpointercancel=()=>f(0)}
+function key(e,on){
+ if(['ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();
+ if(e.code==='ArrowUp'||e.code==='KeyW')gas=on;
+ if(e.code==='ArrowDown'||e.code==='KeyS')brake=on;
+ if(on&&e.code==='Space'&&!e.repeat)bell();
+}
+onkeydown=e=>key(e,1);onkeyup=e=>key(e,0);onblur=()=>gas=brake=0;
+</script>
 </body>
 </html>
