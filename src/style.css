@@ -19,3 +19,13 @@ button:hover{filter:brightness(1.08);transform:translateY(-1px)}button.secondary
 #mobile-controls{display:none;position:absolute;z-index:3;bottom:34px;left:14px;right:14px;grid-template-columns:repeat(5,1fr);gap:7px}
 #mobile-controls button{padding:13px 3px;background:#10212dcc;color:white;border:1px solid #ffffff55;font-size:11px;touch-action:none}
 @media(max-width:650px){#hud{padding:12px}.brand{font-size:18px}.stats{gap:10px}.stats div{min-width:42px}.stats strong{font-size:22px}.stats small{font-size:7px}.panel{padding:28px 24px}.footer-hint{display:none}#mobile-controls{display:grid}.controls-note{font-size:8px}}
+
+/* Naslovni ekran: sarajevska ilustracija, panel lijevo da tramvaj ostane vidljiv */
+#menu{background:#101820 url('./naslovna.svg') center/cover no-repeat;backdrop-filter:none;justify-items:start;align-items:safe center;overflow-y:auto;padding-left:5vw}
+#menu .panel{width:min(440px,100%)}
+@media(max-width:900px),(orientation:portrait){
+ #menu{justify-items:center;align-items:start;padding:0;background-size:auto 40vh;background-position:90% top;display:block}
+ #menu .panel{width:100%;margin-top:40vh;border:0;border-radius:0;min-height:60vh}
+}
+@media(max-height:760px) and (min-width:901px){#menu .panel{padding:22px 32px}#menu h1{font-size:46px}#menu .controls-note{display:none}#menu .best{margin-top:14px;padding-top:10px}}
+#menu:not(.hidden)~#mobile-controls,#menu:not(.hidden)~.footer-hint{visibility:hidden}
